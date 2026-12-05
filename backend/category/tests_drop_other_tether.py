@@ -13,7 +13,7 @@ def _currency(code):
     return obj
 
 
-class DropOtherUsdtTomanTest(TestCase):
+class DropOtherTetherTest(TestCase):
     def setUp(self):
         usdt, irt, gbp, eur = _currency("USDT"), _currency("IRT"), _currency("GBP"), _currency("EUR")
         other = Category.objects.create(name="سایر ارز ها")
@@ -38,13 +38,13 @@ class DropOtherUsdtTomanTest(TestCase):
     def _remaining(self):
         return set(PriceType.all_objects.values_list("id", flat=True))
 
-    def test_deletes_only_usdt_toman_in_other_currencies(self):
-        call_command("drop_other_usdt_toman", stdout=StringIO())
-        self.assertEqual(self._remaining(), {self.usdt_gbp.id, self.euro.id, self.elsewhere.id})
+    def test_deletes_all_usdt_rows_in_other_currencies_only(self):
+        call_command("drop_other_tether", stdout=StringIO())
+        self.assertEqual(self._remaining(), {self.euro.id, self.elsewhere.id})
         self.assertFalse(PriceHistory.all_objects.filter(price_type_id=self.buy.id).exists())
 
     def test_dry_run_changes_nothing(self):
         out = StringIO()
-        call_command("drop_other_usdt_toman", "--dry-run", stdout=out)
+        call_command("drop_other_tether", "--dry-run", stdout=out)
         self.assertIn("(1 history rows)", out.getvalue())
         self.assertEqual(len(self._remaining()), 5)
