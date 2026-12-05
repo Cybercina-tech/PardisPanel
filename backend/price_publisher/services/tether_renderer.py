@@ -18,9 +18,9 @@ IMAGE_ROOT = STATIC_ROOT_DIR / "img"
 FONT_ROOT = Path(getattr(settings, "PRICE_RENDERER_FONT_ROOT", STATIC_ROOT_DIR / "fonts"))
 MEDIA_ROOT = Path(settings.MEDIA_ROOT)
 
-# Tether banner background for EUR/AED/TRY + USDT/GBP rows
-BACKGROUND_RELATIVE_PATH = Path("templates") / "tether_lir_derham_euro.jpg"
-STATIC_FALLBACK_BACKGROUND = IMAGE_ROOT / "price_theme" / "tether_lir_derham_euro.jpg"
+# Other-currencies banner background: USD/EUR/AED/TRY rows (4000x3467)
+BACKGROUND_RELATIVE_PATH = Path("templates") / "other_currencies.jpg"
+STATIC_FALLBACK_BACKGROUND = IMAGE_ROOT / "price_theme" / "other_currencies.jpg"
 
 
 OFFER_TEXT_POSITIONS = {
@@ -28,11 +28,10 @@ OFFER_TEXT_POSITIONS = {
     "farsi_date": (2700, 200),
     "english_date": (280, 220),
     # Tether banner fields
-    "tether_sell_eur": (1000, 730),   # یورو
-    "tether_sell_aed": (1000, 1250),  # درهم
-    "tether_sell_try": (1000, 1770),  # لیر
-    "tether_buy_gbp": (1000, 2530),   # خرید تتر به پوند
-    "tether_sell_gbp": (1000, 3050),  # فروش تتر به پوند
+    "tether_sell_usd": (1000, 730),   # دلار
+    "tether_sell_eur": (1000, 1254),  # یورو
+    "tether_sell_aed": (1000, 1798),  # درهم
+    "tether_sell_try": (1000, 2334),  # لیر
 }
 
 FONT_FILES = {
@@ -50,10 +49,10 @@ from core.formatting import (
     farsi_month as _farsi_month,
 )
 
-# The 4000x4000 background has the lira card baked in. Lira is no longer
+# The background has the lira card baked in. Lira is no longer
 # finalized, so its band is painted out unless a lira price is actually passed.
-LIRA_BAND_Y = (1680, 2190)
-LIRA_BAND_SOURCE_Y = (1660, 2210)
+LIRA_BAND_Y = (2216, 2726)
+LIRA_BAND_SOURCE_Y = (2196, 2746)
 
 
 def _paint_out_lira_band(image: Image.Image) -> None:
@@ -79,11 +78,10 @@ def _soft_row(image: Image.Image, y: int, width: int) -> Image.Image:
 
 
 TETHER_LAYOUT_ORDER = [
+    "tether_sell_usd",
     "tether_sell_eur",
     "tether_sell_aed",
     "tether_sell_try",
-    "tether_buy_gbp",
-    "tether_sell_gbp",
 ]
 
 
@@ -188,6 +186,15 @@ PRICE_TYPE_ALIASES = {
         "فروشتتردرهم",
         "خریدتتردرهم",
     },
+    "tether_sell_usd": {
+        "usd",
+        "dollar",
+        "دلار",
+        "sell_usd",
+        "buy_usd",
+        "usd_sell",
+        "usd_buy",
+    },
     "tether_sell_eur": {
         "tether_sell_eur",
         "tether_buy_eur",
@@ -243,7 +250,6 @@ def render_tether_board(
     price_items: Iterable[Tuple],
     timestamp,
 ) -> RenderedPriceImage:
-    # Changed to use media/templates/USDT.jpg
     background_path = MEDIA_ROOT / BACKGROUND_RELATIVE_PATH
     if not background_path.exists():
         if STATIC_FALLBACK_BACKGROUND.exists():
@@ -449,6 +455,10 @@ def _fallback_match(price_type) -> Optional[str]:
             or "درهم" in normalized_name
         )
 
+    def _is_usd() -> bool:
+        # exact code match: "usd" is a prefix of "usdt"
+        return "usd" in {source, target} or "دلار" in normalized_name or "dollar" in normalized_name
+
     def _target_is_eur() -> bool:
         return (
             "eur" in source
@@ -464,6 +474,8 @@ def _fallback_match(price_type) -> Optional[str]:
             return "tether_buy_gbp"
         if trade == "sell":
             return "tether_sell_gbp"
+    if _is_usd() and trade in {"buy", "sell"}:
+        return "tether_sell_usd"
     if _target_is_eur() and trade in {"buy", "sell"}:
         return "tether_sell_eur"
     if _target_is_aed() and trade in {"buy", "sell"}:

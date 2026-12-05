@@ -30,7 +30,7 @@ TETHER_CAPTION = (
     "🇮🇷 {farsi_weekday} {date_fa}\n\n"
     "🇬🇧 {english_weekday}, {date_en}\n\n"
     "━━━━━━\n\n"
-    "💷 خرید فروش تتر | لیر | یورو | درهم\n\n"
+    "💷 خرید فروش دلار | یورو | درهم | لیر\n\n"
     + _CONTACTS_AND_OFFICE
 )
 

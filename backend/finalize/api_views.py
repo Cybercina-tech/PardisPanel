@@ -47,28 +47,34 @@ logger = logging.getLogger(__name__)
 OTHER_CURRENCIES_MARK = "سایر"
 
 
-TOMAN_CODES = {"IRR", "IRT"}
+# Row order of the Other-currencies banner, top to bottom.
+OTHER_BOARD_ORDER = ("USD", "EUR", "AED", "TRY")
 
 
-def _is_usdt_toman(price_type):
-    codes = {
+def _codes(price_type):
+    return {
         getattr(price_type.source_currency, "code", "").upper(),
         getattr(price_type.target_currency, "code", "").upper(),
     }
-    return "USDT" in codes and bool(codes & TOMAN_CODES)
+
+
+def _other_board_rank(price_type):
+    codes = _codes(price_type)
+    return next((i for i, code in enumerate(OTHER_BOARD_ORDER) if code in codes), len(OTHER_BOARD_ORDER))
 
 
 def _finalize_price_types(category, price_types):
     """Price types of ``category`` that take part in finalize and its banner, in board order.
 
-    The Other-currencies banner has no USDT/Toman rows, so those are left out of it.
+    The Other-currencies banner has no Tether rows, so every USDT row is left out of it.
     """
     name = category.name or ""
     lower = name.lower()
     if "پوند" in name or "pound" in lower or "gbp" in lower:
         return sort_gbp_price_types(price_types)
     if OTHER_CURRENCIES_MARK in name:
-        return [pt for pt in price_types if not _is_usdt_toman(pt)]
+        rows = [pt for pt in price_types if "USDT" not in _codes(pt)]
+        return sorted(rows, key=_other_board_rank)
     return price_types
 
 

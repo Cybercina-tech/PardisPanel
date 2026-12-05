@@ -26,6 +26,11 @@ VARIABLE_CATALOG: List[Dict[str, Any]] = [
     {"key": "tether_sell_irr", "type": VAR_TYPE_NUMBER, "description": "Tether sell (IRR)", "group": "prices"},
     {"key": "tether_buy_gbp", "type": VAR_TYPE_NUMBER, "description": "Tether buy (GBP)", "group": "prices"},
     {"key": "tether_sell_gbp", "type": VAR_TYPE_NUMBER, "description": "Tether sell (GBP)", "group": "prices"},
+    # Prices - other currencies board
+    {"key": "tether_sell_usd", "type": VAR_TYPE_NUMBER, "description": "Dollar price (other currencies)", "group": "prices"},
+    {"key": "tether_sell_eur", "type": VAR_TYPE_NUMBER, "description": "Euro price (other currencies)", "group": "prices"},
+    {"key": "tether_sell_aed", "type": VAR_TYPE_NUMBER, "description": "Dirham price (other currencies)", "group": "prices"},
+    {"key": "tether_sell_try", "type": VAR_TYPE_NUMBER, "description": "Lira price (other currencies)", "group": "prices"},
     # Prices - special (single price)
     {"key": "price", "type": VAR_TYPE_NUMBER, "description": "Single price (special)", "group": "prices"},
     {"key": "special_buy_cash_gbp_price", "type": VAR_TYPE_NUMBER, "description": "Special buy cash GBP", "group": "prices"},

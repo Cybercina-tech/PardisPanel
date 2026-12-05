@@ -51,6 +51,11 @@ for _canon, _aliases in (
     ("tether_sell_irr", ("tether_sell_irr", "sell_tether_irr", "tether_sell_toman", "فروش_تتر_تومان", "فروشتترتومن")),
     ("tether_buy_gbp", ("tether_buy_gbp", "buy_tether_gbp", "خرید_تتر_پوند", "خریدتترپوند")),
     ("tether_sell_gbp", ("tether_sell_gbp", "sell_tether_gbp", "فروش_تتر_پوند", "فروشتترپوند")),
+    # Other-currencies banner rows (same keys as tether_renderer)
+    ("tether_sell_usd", ("tether_sell_usd", "دلار", "dollar", "usd")),
+    ("tether_sell_eur", ("tether_sell_eur", "یورو", "euro", "eur")),
+    ("tether_sell_aed", ("tether_sell_aed", "درهم", "dirham", "aed")),
+    ("tether_sell_try", ("tether_sell_try", "لیر", "lira", "try")),
 ):
     for a in _aliases:
         TETHER_ALIASES[_normalize(a)] = _canon

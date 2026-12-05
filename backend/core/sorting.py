@@ -23,11 +23,10 @@ def _normalize_price_type_label(value: str) -> str:
 
 # Tether banner rows (top → bottom) — must match tether_renderer.TETHER_LAYOUT_ORDER semantics.
 TETHER_BANNER_UPDATE_NAME_ORDER: Sequence[str] = (
+    "دلار",
     "یورو",
     "درهم",
     "لیر",
-    "خرید تتر به پوند",
-    "فروش تتر به پوند",
 )
 
 
@@ -58,7 +57,7 @@ def price_types_for_finalize(category, price_types) -> list:
 
 def tether_banner_price_types_for_update(price_types) -> list:
     """
-    Only the five rows shown on the tether EUR/AED/TRY + GBP banner.
+    Only the four rows shown on the other-currencies USD/EUR/AED/TRY banner.
     Excludes IRR toman rows and stray GBP cash rows under tether category.
     """
     allowed = {_normalize_price_type_label(n) for n in TETHER_BANNER_UPDATE_NAME_ORDER}

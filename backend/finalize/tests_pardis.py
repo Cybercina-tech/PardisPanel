@@ -119,31 +119,35 @@ class LiraFinalizeTest(TestCase):
         self.assertEqual(rates, {"USDT_BUY": 126000.0})
 
 
-class OtherCurrenciesExcludesUsdtTomanTest(TestCase):
+class OtherCurrenciesExcludesTetherTest(TestCase):
     def setUp(self):
         self.user = CustomUser.objects.create_user(
             username="mgr", password="x", role=CustomUser.ROLE_MANAGEMENT
         )
         cat = Category.objects.create(name="سایر ارز ها")
         usdt, irt, eur, gbp = _currency("USDT"), _currency("IRT"), _currency("EUR"), _currency("GBP")
+        aed, try_, usd = _currency("AED"), _currency("TRY"), _currency("USD")
         for name, src, dst, trade in (
             ("خرید تتر به تومان", usdt, irt, "buy"),
             ("فروش تتر به تومان", irt, usdt, "sell"),
             ("خرید تتر به پوند", usdt, gbp, "buy"),
             ("فروش تتر به پوند", usdt, gbp, "sell"),
+            ("لیر", try_, irt, "buy"),
             ("یورو", eur, irt, "sell"),
+            ("درهم", aed, irt, "buy"),
+            ("دلار", usd, irt, "buy"),
         ):
             pt = PriceType.objects.create(
                 category=cat, name=name, source_currency=src, target_currency=dst, trade_type=trade
             )
             PriceHistory.objects.create(price_type=pt, price=Decimal("1"))
 
-    def test_dashboard_omits_usdt_toman_rows(self):
+    def test_dashboard_lists_banner_rows_in_board_order_without_tether(self):
         client = APIClient()
         client.force_authenticate(self.user)
         data = client.get("/api/finalize/dashboard/").json()
         names = [p["price_type_name"] for c in data["pending_by_category"] for p in c["pending_prices"]]
-        self.assertEqual(names, ["خرید تتر به پوند", "فروش تتر به پوند", "یورو"])
+        self.assertEqual(names, ["دلار", "یورو", "درهم", "لیر"])
 
 
 class SpecialBannerDownloadTest(TestCase):
@@ -408,3 +412,45 @@ class BulkUpdateRetainsPreviousPricesTest(TestCase):
         rows = self.client.get("/api/prices/").json()
         euro = next(p for p in rows if p["id"] == self.euro.id)
         self.assertEqual(euro["latest_price"], "190000.00")
+
+
+class OtherCurrenciesDollarBannerTest(TestCase):
+    """The Other-currencies banner and caption carry the dollar, and no Tether."""
+
+    def _items(self):
+        irt = _currency("IRT")
+        items = []
+        for name, code, price in (("دلار", "USD", 98500), ("یورو", "EUR", 120500), ("درهم", "AED", 32000), ("لیر", "TRY", 45000)):
+            pt = MagicMock(source_currency=_currency(code), target_currency=irt, trade_type="buy", slug="")
+            pt.name = name
+            items.append((pt, MagicMock(price=Decimal(price))))
+        return items
+
+    def test_each_row_lands_in_its_banner_slot(self):
+        from price_publisher.services import tether_renderer
+
+        price_map = tether_renderer._build_price_map(self._items())
+        self.assertEqual(
+            price_map,
+            {"tether_sell_usd": "98,500", "tether_sell_eur": "120,500", "tether_sell_aed": "32,000", "tether_sell_try": "45,000"},
+        )
+
+    def test_usdt_is_not_read_as_dollar(self):
+        from price_publisher.services import tether_renderer
+
+        pt = MagicMock(source_currency=_currency("USDT"), target_currency=_currency("IRT"), trade_type="buy", slug="")
+        pt.name = "خرید تتر به تومان"
+        self.assertNotEqual(tether_renderer._fallback_match(pt), "tether_sell_usd")
+
+    def test_banner_renders_four_rows(self):
+        from price_publisher.services.tether_renderer import render_tether_board
+
+        image = render_tether_board(category=Category(name="سایر ارز ها"), price_items=self._items(), timestamp=None)
+        self.assertEqual((image.width, image.height), (4000, 3467))
+
+    def test_caption_lists_dollar_and_no_tether(self):
+        from price_publisher.services.publisher import PricePublisherService
+
+        caption = PricePublisherService._build_tether_caption(None)
+        self.assertIn("خرید فروش دلار | یورو | درهم | لیر", caption)
+        self.assertNotIn("تتر", caption)
